@@ -1,0 +1,11 @@
+[project]
+name = "research-factory"
+version = "0.1.0"
+description = "Trading research ideas factory: data loaders, reusable stats and config-driven studies."
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["factory*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,279 @@
+<title>Index Relative Value</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!--
+  Report template for the relative_value study. Every number in [data-k] spans and every table and chart
+  is filled from results.json and chart.json written by `python -m factory run configs/relative_value.yaml`.
+  The sentences in "What the numbers say" are written by hand: re-read them after each run.
+-->
+<style>
+/* Layout: single reading column (~68ch) with full-width chart panels; summary first, then evidence by data source */
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#17202b; --muted:#5b6675; --line:#dfe3ea; --accent:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --good:#0a7d28; --warn:#a86a00; --bad:#c23334;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --panel:#1a1f27; --fg:#e8ecf1; --muted:#9aa5b3; --line:#2c3440; --accent:#6aabf1;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf5f; --warn:#e0a63a; --bad:#eb6263; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a1f27; --fg:#e8ecf1; --muted:#9aa5b3; --line:#2c3440; --accent:#6aabf1;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf5f; --warn:#e0a63a; --bad:#eb6263; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2rem;font-weight:600} h2{font-size:1.35rem;font-weight:600} h3{font-size:1.02rem;font-weight:600}
+p{margin:0;max-width:68ch} .muted{color:var(--muted)} .small{font-size:.85rem}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.num,[data-k]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.findings{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.findings li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.findings b{font-family:var(--display);font-weight:600}
+.findings .new{font:500 .7rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.chart{position:relative;height:320px} .chart.sm{height:210px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{font:500 .85rem var(--mono);background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.pills button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.t{font-family:var(--body);white-space:normal}
+.tag{display:inline-block;font:500 .72rem var(--mono);padding:1px 7px;border-radius:4px;border:1px solid currentColor}
+.tag.g{color:var(--good)} .tag.b{color:var(--bad)}
+.guess{border-left:3px solid var(--warn);padding:10px 14px;background:var(--panel);border-radius:0 6px 6px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.src .cost{font:500 .72rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.src .cost.in{color:var(--good)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
+</style>
+
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:10px">
+  <div class="eyebrow">Research factory · relative_value · v3</div>
+  <h1>Dow, S&amp;P 500 and Nasdaq: relative value since 1994</h1>
+  <p class="muted">Daily Yahoo Finance closes for ^DJI, ^GSPC, ^IXIC and ^NDX from <span data-k="data|start" data-f="date"></span> to <span data-k="data|end" data-f="date"></span> (<span data-k="data|days" data-f="int"></span> trading days). New in this version: rates and financial conditions from FRED, and Fama-French style factors from the Ken French library. All ratios are price index levels unless stated.</p>
+</header>
+
+<section>
+  <h2>What the numbers say</h2>
+  <ul class="findings">
+    <li><b>The Nasdaq 100 is more stretched against the S&amp;P than at the dot-com peak.</b>
+      <span>NDX/SPX peaked at <span data-k="ratios|NDX/SPX|dotcom_peak" data-f="x2"></span> on <span data-k="ratios|NDX/SPX|dotcom_peak_date" data-f="date"></span>, hit a record <span data-k="ratios|NDX/SPX|max" data-f="x2"></span> on <span data-k="ratios|NDX/SPX|max_date" data-f="date"></span>, and is <span data-k="ratios|NDX/SPX|last" data-f="x2"></span> now. There is no cointegration among the three indices over the full window (Johansen rank <span data-k="johansen|trend|rank" data-f="int"></span> even allowing a trend).</span></li>
+    <li><span class="new">New · FRED</span><b>Interest rates explain very little of the Nasdaq/S&amp;P ratio.</b>
+      <span>I expected Nasdaq vs S&amp;P to behave like a bet on real yields. It doesn't. Weekly moves in the 10-year real yield explain <span data-k="rates|NDX/SPX|r2|full" data-f="pct1"></span> of weekly moves in the ratio since 2003, and the sign flips between decades. Adding real yields to a trend model of the ratio lifts the fit only from <span data-k="rates|NDX/SPX|level_model|r2_trend_only" data-f="pct1"></span> to <span data-k="rates|NDX/SPX|level_model|r2" data-f="pct1"></span>. Financial conditions matter more: when the Chicago Fed index tightens, Nasdaq lags the S&amp;P (t = <span data-k="rates|NDX/SPX|multi|t|NFCI" data-f="x1"></span>) and the Dow beats it (t = <span data-k="rates|DJI/SPX|multi|t|NFCI" data-f="x1"></span>).</span></li>
+    <li><span class="new">New · Ken French</span><b>Style factors explain half the daily moves, but none of Nasdaq's long-run lead.</b>
+      <span>Value, profitability, investment, size, momentum and market beta explain <span data-k="factors|NDX/SPX|full|r2" data-f="pct0"></span> of daily NDX-minus-S&amp;P returns. NDX loads as growth (HML <span data-k="factors|NDX/SPX|full|loadings|HML" data-f="x2"></span>), low profitability (RMW <span data-k="factors|NDX/SPX|full|loadings|RMW" data-f="x2"></span>) and aggressive investment (CMA <span data-k="factors|NDX/SPX|full|loadings|CMA" data-f="x2"></span>), a profile that historically lags. Yet it beat the S&amp;P by <span data-k="factors|NDX/SPX|full|alpha_pa" data-f="pct1"></span> a year more than the factors predict (t = <span data-k="factors|NDX/SPX|full|alpha_t" data-f="x1"></span>). Standard factors don't capture what drove the Nasdaq 100, which is probably mega-cap concentration.</span></li>
+    <li><span class="new">New · Ken French</span><b>The factor-neutral spread trends too, so the momentum finding stands.</b>
+      <span>With style effects removed, the leftover NDX/SPX spread is still not stationary around trend (ADF p = <span data-k="factors|NDX/SPX|neutral_spread|adf_trend_p" data-f="x2"></span>). When its 1-year z-score was above +2, NDX went on to beat the S&amp;P by a further <span data-k="factors|NDX/SPX|neutral_spread|signal_252|>2|mean" data-f="pct1"></span> over 12 months, against <span data-k="factors|NDX/SPX|neutral_spread|signal_252|<-2|mean" data-f="pct1"></span> after readings below −2.</span></li>
+    <li><b>The Dow is lagging more than its style explains, but that hasn't reliably reversed before.</b>
+      <span>Dow/SPX is <span data-k="ratios|DJI/SPX|last" data-f="x2"></span>, near its all-time low. Its factor-neutral spread had a 1-year z-score of <span data-k="factors|DJI/SPX|neutral_spread|z1y_now" data-f="x2"></span> at <span data-k="factors|DJI/SPX|as_of" data-f="date"></span>. Historically, after readings below −2 the Dow kept lagging, by a further <span data-k="factors|DJI/SPX|neutral_spread|signal_252|<-2|mean" data-f="pct1abs"></span> on average over the next 12 months, rather than rebounding. Beta-adjusted, the Dow and S&amp;P have been cointegrated over the last five years (p = <span data-k="ratios|DJI/SPX|eg_last5y|p" data-f="x3"></span>, hedge ratio <span data-k="ratios|DJI/SPX|eg_last5y|hedge" data-f="x2"></span>), and that spread is at <span data-k="ratios|DJI/SPX|eg_last5y|resid_z" data-f="sig"></span>, which is normal.</span></li>
+    <li><b>Today Nasdaq leadership has cooled, to about where trend and rates put it.</b>
+      <span>NDX/SPX has a 1-year z-score of <span data-k="ratios|NDX/SPX|z1y" data-f="x2"></span>. On the trend-plus-real-yield model (2003 onward), it is <span data-k="rates|NDX/SPX|level_model|gap_pct_now" data-f="pct1s"></span> from fitted (<span data-k="rates|NDX/SPX|level_model|resid_z_now" data-f="sig"></span>), a modest gap with a half-life of about <span data-k="rates|NDX/SPX|level_model|half_life_weeks" data-f="int"></span> weeks.</span></li>
+  </ul>
+</section>
+
+<section>
+  <div class="guess"><b>Guesses and choices to check.</b>
+  <ul class="plain" style="margin-top:6px">
+    <li>The results depend heavily on the window. From 2001 the Nasdaq ratio looked mean-reverting; from 1994 it does not. The rates model can only start in 2003, when real-yield data begins, so it inherits the post-bust window.</li>
+    <li>Fama-French factors are built from all US stocks, so they are a poor fit for 30 to 100 mega-caps. The Ken French files run to <span data-k="factors|NDX/SPX|as_of" data-f="date"></span>, about two months behind prices.</li>
+    <li>Factor attribution sums daily return differences, so totals approximate log returns. Each window is fitted on its own, which makes short windows noisy.</li>
+    <li>Signal tables use overlapping 12-month windows, so treat them as hints, not backtests.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Growth of 100, log scale</h2>
+  <div class="panel">
+    <div class="legend"><span style="--c:var(--s1)">S&amp;P 500</span><span style="--c:var(--s2)">Nasdaq 100</span><span style="--c:var(--s3)">Nasdaq Composite</span><span style="--c:var(--s4)">Dow 30</span></div>
+    <div class="chart"><canvas id="cGrowth" aria-label="Growth of 100 for four indices, log scale"></canvas></div>
+  </div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Period (price return)</th><th>Dow 30</th><th>S&amp;P 500</th><th>Nasdaq Comp</th><th>Nasdaq 100</th></tr></thead>
+    <tbody id="eraBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Ratio spreads and dislocations</h2>
+  <p class="muted">Pick a pair. The charts show the ratio, its z-score against its trailing year, the 1-year rolling correlation of daily returns, and the rolling 5-year cointegration p-value.</p>
+  <div class="pills" id="pairPills" role="group" aria-label="Choose index pair"></div>
+  <div class="panel"><h3 id="ratioTitle">Ratio</h3><div class="chart"><canvas id="cRatio"></canvas></div></div>
+  <div class="grid2">
+    <div class="panel"><h3>1-year z-score</h3><p class="muted small">Beyond ±2 counts as a dislocation.</p><div class="chart sm"><canvas id="cZ"></canvas></div></div>
+    <div class="panel"><h3>Rolling 1-year correlation</h3><p class="muted small">Daily log returns, 252-day window.</p><div class="chart sm"><canvas id="cCorr"></canvas></div></div>
+  </div>
+  <div class="panel"><h3>Rolling 5-year Engle-Granger p-value</h3><p class="muted small">Quarterly. Below the 0.05 line means the two log price series were cointegrated over that 5-year window.</p><div class="chart sm"><canvas id="cEG"></canvas></div></div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Pair</th><th>Now</th><th>Pctile</th><th>z 1y</th><th>z 3y</th><th>z vs trend</th><th>Trend / yr</th><th>ADF p level</th><th>ADF p detrended</th><th>Half-life</th><th>EG p (full)</th></tr></thead>
+    <tbody id="ratioBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Rates and financial conditions</h2>
+  <p class="muted">Source: FRED. The fitted line is a weekly model of the log ratio on a time trend and the 10-year real yield (TIPS, from 2003). The sensitivity is the change in the log ratio for a 1 percentage point rise in the real yield, from weekly changes.</p>
+  <div class="pills" id="ratePills" role="group" aria-label="Choose pair for rates model"></div>
+  <div class="panel">
+    <div class="legend"><span style="--c:var(--s1)">Actual ratio</span><span style="--c:var(--s2)">Fitted from trend and real yield</span></div>
+    <div class="chart"><canvas id="cRateFit"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>10-year real yield, %</h3><div class="chart sm"><canvas id="cRY"></canvas></div></div>
+    <div class="panel"><h3>Rolling 2-year sensitivity to real yields</h3><p class="muted small">Change in log ratio per 1pp rise. Above zero means the ratio rises with real yields.</p><div class="chart sm"><canvas id="cRB"></canvas></div></div>
+  </div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Pair · period</th><th>Sensitivity / pp</th><th>t-stat</th><th>R²</th></tr></thead>
+    <tbody id="rateBody"></tbody>
+  </table></div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Pair</th><th>Weekly R², all rate drivers</th><th>t NFCI</th><th>Level R², trend only</th><th>Level R², + real yield</th><th>Residual ADF p</th><th>Gap to fitted</th><th>Gap z</th></tr></thead>
+    <tbody id="rateLevelBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Style factors</h2>
+  <p class="muted">Source: Ken French data library, daily Fama-French five factors plus momentum. Daily return differences between two indices are regressed on the six factors. "Factor-neutral" is the cumulative part the factors don't explain.</p>
+  <div class="pills" id="facPills" role="group" aria-label="Choose pair for factor model"></div>
+  <div class="panel">
+    <div class="legend"><span style="--c:var(--s1)">Raw cumulative spread</span><span style="--c:var(--s2)">Factor-neutral cumulative spread</span></div>
+    <div class="chart"><canvas id="cFacCum"></canvas></div>
+  </div>
+  <div class="panel">
+    <h3>Rolling 1-year factor loadings</h3>
+    <div class="legend"><span style="--c:var(--s1)">Market</span><span style="--c:var(--s2)">Value (HML)</span><span style="--c:var(--s3)">Profitability (RMW)</span><span style="--c:var(--s4)">Momentum</span></div>
+    <div class="chart sm"><canvas id="cFacRoll"></canvas></div>
+  </div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Pair</th><th>Market</th><th>Size</th><th>Value</th><th>Profit.</th><th>Invest.</th><th>Mom.</th><th>Alpha / yr</th><th>R²</th></tr></thead>
+    <tbody id="facBody"></tbody>
+  </table></div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Attribution · <span id="attrPair"></span></th><th>Total</th><th>Market</th><th>Size</th><th>Value</th><th>Profit.</th><th>Invest.</th><th>Mom.</th><th>Residual</th><th>R²</th></tr></thead>
+    <tbody id="attrBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Drawdowns</h2>
+  <div class="panel">
+    <div class="legend"><span style="--c:var(--s1)">S&amp;P 500</span><span style="--c:var(--s2)">Nasdaq 100</span><span style="--c:var(--s3)">Nasdaq Composite</span><span style="--c:var(--s4)">Dow 30</span></div>
+    <div class="chart sm"><canvas id="cDD"></canvas></div>
+  </div>
+</section>
+
+<section>
+  <h2>Data sources</h2>
+  <div class="grid2">
+    <div class="src"><span class="cost in">In use</span><b>Yahoo Finance</b><span>Daily index levels and ETF adjusted closes.</span></div>
+    <div class="src"><span class="cost in">In use · free</span><b>FRED</b><span>Real and nominal 10-year yields, breakevens, the 10y-2y curve and the Chicago Fed financial conditions index. Credit spreads on FRED only go back about three years, so they're left out.</span></div>
+    <div class="src"><span class="cost in">In use · free</span><b>Ken French data library</b><span>Daily Fama-French five factors and momentum, about two months behind.</span></div>
+    <div class="src"><span class="cost">Next · free</span><b>CFTC Commitments of Traders</b><span>Weekly positioning in ES, NQ and YM futures, to test whether momentum breaks when positioning is crowded.</span></div>
+    <div class="src"><span class="cost">Next · free</span><b>Shiller and S&amp;P Dow Jones Indices</b><span>Total-return series, earnings and valuations, shared with the fair value work.</span></div>
+    <div class="src"><span class="cost">Mid · ~$300–700/yr</span><b>Norgate Data</b><span>Historical index constituents, to build a mega-cap concentration factor, the main thing the French factors miss.</span></div>
+    <div class="src"><span class="cost">Mid–high</span><b>CBOE DataShop or OptionMetrics</b><span>Implied volatility and skew for SPX and NDX.</span></div>
+    <div class="src"><span class="cost">High · institutional</span><b>LSEG I/B/E/S, FactSet or Bloomberg</b><span>Consensus forward EPS and revisions per index.</span></div>
+  </div>
+</section>
+
+<footer class="muted small">Generated by <code>python -m factory run configs/relative_value.yaml</code> at <span data-k="meta|run_at"></span>. Method: log price ratios; rolling z-scores; linear trend; ADF (AIC lags); Engle-Granger and Johansen (statsmodels); OLS with HAC errors for rates and factors. Not investment advice.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const get=(o,path)=>path.split('|').reduce((a,k)=>a==null?a:a[k],o);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const F={
+  pct0:v=>(v*100).toFixed(0)+'%', pct1:v=>(v*100).toFixed(1).replace('-','−')+'%', pct1abs:v=>Math.abs(v*100).toFixed(1)+'%', pct1s:v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',
+  x1:v=>v.toFixed(1).replace('-','−'), x2:v=>v.toFixed(2).replace('-','−'), x3:v=>v.toFixed(3),
+  sig:v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'σ', int:v=>Math.round(v).toLocaleString('en-US'),
+  date:v=>{const [y,m,d]=v.split('-');return `${+d} ${MON[m-1]} ${y}`}
+};
+const pct=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+const fx=(v,n=2)=>v==null?'–':v.toFixed(n).replace('-','−');
+const tag=p=>p==null?'–':p<0.05?`<span class="tag g">${p<0.001?'<0.001':p.toFixed(3)}</span>`:`<span class="tag b">${p.toFixed(2)}</span>`;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let R,D; const charts={};
+const sel={pair:'NDX/SPX',rate:'NDX/SPX',fac:'NDX/SPX'};
+
+function fill(){
+  document.querySelectorAll('[data-k]').forEach(el=>{const v=get(R,el.dataset.k);if(v==null)return;el.textContent=el.dataset.f?F[el.dataset.f](v):v});
+  $('eraBody').innerHTML=R.eras.map(e=>`<tr><td class="t">${e[0]}</td>${e.slice(1).map(v=>`<td>${pct(v)}</td>`).join('')}</tr>`).join('');
+  $('ratioBody').innerHTML=Object.entries(R.ratios).map(([k,v])=>`<tr><td class="t">${k}</td><td>${v.last.toFixed(3)}</td><td>${Math.round(v.pctile*100)}th</td><td>${fx(v.z1y)}</td><td>${fx(v.z3y)}</td><td>${fx(v.z_trend)}</td><td>${pct(v.trend_pa)}</td><td>${tag(v.adf_p)}</td><td>${tag(v.adf_trend_p)}</td><td>${v.half_life==null?'none':Math.round(v.half_life)+' d'}</td><td>${tag(v.eg_p)}</td></tr>`).join('');
+  $('rateBody').innerHTML=Object.entries(R.rates).flatMap(([k,v])=>Object.keys(v.beta_per_pp).map(per=>`<tr><td class="t">${k} · ${per==='full'?'2003 to now':per}</td><td>${pct(v.beta_per_pp[per])}</td><td>${fx(v.t_stat[per],1)}</td><td>${(v.r2[per]*100).toFixed(1)}%</td></tr>`)).join('');
+  $('rateLevelBody').innerHTML=Object.entries(R.rates).map(([k,v])=>{const l=v.level_model;return `<tr><td class="t">${k}</td><td>${(v.multi.r2*100).toFixed(1)}%</td><td>${fx(v.multi.t.NFCI,1)}</td><td>${(l.r2_trend_only*100).toFixed(1)}%</td><td>${(l.r2*100).toFixed(1)}%</td><td>${tag(l.adf_resid_p)}</td><td>${pct(l.gap_pct_now)}</td><td>${fx(l.resid_z_now)}</td></tr>`}).join('');
+  const FK=['Mkt-RF','SMB','HML','RMW','CMA','Mom'];
+  $('facBody').innerHTML=Object.entries(R.factors).map(([k,v])=>`<tr><td class="t">${k}</td>${FK.map(f=>`<td title="t = ${fx(v.full.t[f],1)}">${fx(v.full.loadings[f])}</td>`).join('')}<td>${pct(v.full.alpha_pa)}</td><td>${(v.full.r2*100).toFixed(0)}%</td></tr>`).join('');
+  drawAttr();
+}
+function drawAttr(){
+  const FK=['Mkt-RF','SMB','HML','RMW','CMA','Mom','Residual'];
+  $('attrPair').textContent=sel.fac;
+  $('attrBody').innerHTML=Object.entries(R.factors[sel.fac].attribution).map(([w,a])=>`<tr><td class="t">${w}<br><span class="muted small">${F.date(a.start)} to ${F.date(a.end)}</span></td><td><b>${pct(a.total)}</b></td>${FK.map(f=>`<td>${pct(a.contrib[f])}</td>`).join('')}<td>${(a.r2*100).toFixed(0)}%</td></tr>`).join('');
+}
+function base(extra={}){
+  const g=css('--line'),m=css('--muted');
+  return {responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:css('--panel'),titleColor:css('--fg'),bodyColor:css('--fg'),borderColor:g,borderWidth:1,bodyFont:{family:'IBM Plex Mono'},titleFont:{family:'IBM Plex Mono'}}},
+    elements:{point:{radius:0,hoverRadius:4},line:{borderWidth:2,tension:0}},
+    scales:{x:{type:'category',ticks:{color:m,maxTicksLimit:8,maxRotation:0,callback(v){return this.getLabelForValue(v).slice(0,4)}},grid:{display:false},border:{color:g}},
+            y:{ticks:{color:m},grid:{color:g},border:{display:false},...(extra.y||{})}}};
+}
+const keys=[['SPX','--s1','S&P 500'],['NDX','--s2','Nasdaq 100'],['IXIC','--s3','Nasdaq Composite'],['DJI','--s4','Dow 30']];
+const line=(id,labels,sets,opt)=>{charts[id]&&charts[id].destroy();charts[id]=new Chart($(id),{type:'line',data:{labels,datasets:sets},options:base(opt)})};
+const ref=(labels,v)=>({label:String(v),data:labels.map(()=>v),borderColor:css('--muted'),borderDash:[4,4],borderWidth:1,pointHoverRadius:0});
+function drawAll(){
+  const L=D.dates;
+  line('cGrowth',L,keys.map(([k,c,n])=>({label:n,data:D.norm[k],borderColor:css(c)})),{y:{type:'logarithmic',ticks:{color:css('--muted'),callback:v=>[100,200,500,1000,2000,5000].includes(v)?v:''}}});
+  line('cDD',L,keys.map(([k,c,n])=>({label:n,data:D.dd[k],borderColor:css(c),borderWidth:1.5})),{y:{max:0,ticks:{color:css('--muted'),callback:v=>Math.round(v*100)+'%'}}});
+  drawPair();drawRate();drawFac();
+}
+function drawPair(){
+  const L=D.dates,a=css('--s1'),p=sel.pair;
+  $('ratioTitle').textContent=p+' ratio, log scale';
+  line('cRatio',L,[{label:p,data:D.ratio[p],borderColor:a}],{y:{type:'logarithmic',ticks:{color:css('--muted'),maxTicksLimit:6}}});
+  line('cZ',L,[{label:'z 1y',data:D.z1y[p],borderColor:a,borderWidth:1.5},ref(L,2),ref(L,-2)],{y:{min:-4,max:4}});
+  line('cCorr',L,[{label:'correlation',data:D.corr[p],borderColor:a,borderWidth:1.5}],{y:{max:1}});
+  const eg=D.eg_roll[p],EL=eg.map(x=>x[0]);
+  line('cEG',EL,[{label:'p-value',data:eg.map(x=>x[1]),borderColor:a,pointRadius:2},{...ref(EL,0.05),borderColor:css('--bad')}],{y:{min:0,max:1}});
+}
+function drawRate(){
+  const r=D.rates[sel.rate],L=r.dates;
+  line('cRateFit',L,[{label:'Actual',data:r.actual,borderColor:css('--s1')},{label:'Fitted',data:r.fitted,borderColor:css('--s2'),borderWidth:1.5}],{y:{type:'logarithmic',ticks:{color:css('--muted'),maxTicksLimit:6}}});
+  line('cRY',L,[{label:'10y real yield',data:r.real_yield,borderColor:css('--s1'),borderWidth:1.5}],{});
+  line('cRB',L,[{label:'sensitivity',data:r.rolling_beta,borderColor:css('--s1'),borderWidth:1.5},ref(L,0)],{y:{ticks:{color:css('--muted'),callback:v=>(v*100).toFixed(0)+'%'}}});
+}
+function drawFac(){
+  const f=D.factors[sel.fac],L=f.dates;
+  line('cFacCum',L,[{label:'Raw',data:f.raw_cum,borderColor:css('--s1')},{label:'Factor-neutral',data:f.neutral_cum,borderColor:css('--s2')}],{y:{ticks:{color:css('--muted'),callback:v=>(v*100).toFixed(0)+'%'}}});
+  const c={'Mkt-RF':'--s1',HML:'--s2',RMW:'--s3',Mom:'--s4'};
+  line('cFacRoll',L,[...Object.entries(c).map(([k,v])=>({label:k,data:f.rolling[k],borderColor:css(v),borderWidth:1.5})),ref(L,0)],{});
+  drawAttr();
+}
+function pills(id,list,key,fn){
+  const el=$(id);
+  list.forEach(p=>{const b=document.createElement('button');b.id=id+'-'+p.replace('/','-');b.textContent=p;b.setAttribute('aria-pressed',p===sel[key]);
+    b.onclick=()=>{sel[key]=p;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===p));fn()};el.appendChild(b)});
+}
+Promise.all([fetch('results.json').then(r=>r.json()),fetch('chart.json').then(r=>r.json())]).then(([r,d])=>{
+  R=r;D=d;
+  pills('pairPills',Object.keys(R.ratios),'pair',drawPair);
+  pills('ratePills',Object.keys(R.rates),'rate',drawRate);
+  pills('facPills',Object.keys(R.factors),'fac',drawFac);
+  fill();drawAll();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&drawAll());
+new MutationObserver(()=>D&&drawAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
