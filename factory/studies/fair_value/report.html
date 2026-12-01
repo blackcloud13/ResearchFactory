@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<title>Fair Value Monster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!--
+  Report template for the fair_value study. Every number in [data-k] spans and every table and chart is filled
+  from results.json and chart.json written by `python -m factory run configs/fair_value.yaml`.
+  The sentences in "What the numbers say" are written by hand: re-read them after each run.
+-->
+<style>
+/* Layout: single reading column (~68ch) with full-width chart panels; summary first, then evidence by data source */
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#17202b; --muted:#5b6675; --line:#dfe3ea; --accent:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --good:#0a7d28; --warn:#a86a00; --bad:#c23334;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --panel:#1a1f27; --fg:#e8ecf1; --muted:#9aa5b3; --line:#2c3440; --accent:#6aabf1;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf5f; --warn:#e0a63a; --bad:#eb6263; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a1f27; --fg:#e8ecf1; --muted:#9aa5b3; --line:#2c3440; --accent:#6aabf1;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf5f; --warn:#e0a63a; --bad:#eb6263; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2rem;font-weight:600} h2{font-size:1.35rem;font-weight:600} h3{font-size:1.02rem;font-weight:600}
+p{margin:0;max-width:68ch} .muted{color:var(--muted)} .small{font-size:.85rem}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.num,[data-k]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.findings{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.findings li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.findings b{font-family:var(--display);font-weight:600}
+.findings .new{font:500 .7rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.chart{position:relative;height:320px} .chart.sm{height:210px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{font:500 .85rem var(--mono);background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.pills button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.t{font-family:var(--body);white-space:normal}
+.tag{display:inline-block;font:500 .72rem var(--mono);padding:1px 7px;border-radius:4px;border:1px solid currentColor}
+.tag.g{color:var(--good)} .tag.b{color:var(--bad)}
+.guess{border-left:3px solid var(--warn);padding:10px 14px;background:var(--panel);border-radius:0 6px 6px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.src .cost{font:500 .72rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.src .cost.in{color:var(--good)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
+.tag.a{color:var(--warn)} .tag.red{color:var(--bad)} .tag.green{color:var(--good)} .tag.amber{color:var(--warn)}
+</style>
+
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:10px">
+  <div class="eyebrow">Research factory · fair_value · v1</div>
+  <h1>Fair Value Monster: Dow, S&amp;P 500 and Nasdaq</h1>
+  <p class="muted">Fair value from the 10-year real yield, an equity risk premium (ERP) and consensus forward earnings, with a check on whether those earnings look aggressive. Index closes from <span data-k="inputs|price_source"></span> to <span data-k="indices|SPX|price_date" data-f="date"></span>; 10-year real yield <span data-k="inputs|real_yield" data-f="pp2"></span> and nominal yield <span data-k="inputs|nominal_yield" data-f="pp2"></span> (FRED, <span data-k="inputs|real_yield_date" data-f="date"></span>); consensus from the hand-kept estimates file, latest <span data-k="aggressive|estimates_as_of" data-f="date"></span>.</p>
+</header>
+
+<section>
+  <h2>What the numbers say</h2>
+  <ul class="findings">
+    <li><b>All indices sit above fair value in the base case; the gap comes from earnings, not the multiple.</b>
+      <span>Base-case fair value is <span data-k="indices|SPX|scenarios|base|value" data-f="lvl"></span> for the S&amp;P 500 (<span data-k="indices|SPX|scenarios|base|gap" data-f="pct1s"></span>), <span data-k="indices|IXIC|scenarios|base|value" data-f="lvl"></span> for the Nasdaq Composite (<span data-k="indices|IXIC|scenarios|base|gap" data-f="pct1s"></span>) and <span data-k="indices|DJI|scenarios|base|value" data-f="lvl"></span> for the Dow (<span data-k="indices|DJI|scenarios|base|gap" data-f="pct1s"></span>). Taking S&amp;P consensus EPS as given, the gap is only <span data-k="indices|SPX|scenarios|consensus_as_given|gap" data-f="pct1s"></span>.</span></li>
+    <li><b>Rates leave little room for multiple expansion.</b>
+      <span>The 10-year real yield of <span data-k="inputs|real_yield" data-f="pp2"></span> is higher than <span data-k="inputs|real_yield_pctile" data-f="pct0"></span> of weekly readings since 2003. The S&amp;P's forward P/E of <span data-k="indices|SPX|fwd_pe_now" data-f="x1"></span> prices an ERP of just <span data-k="indices|SPX|implied_erp" data-f="pp2"></span>. A perpetual-growth model at a <span data-k="indices|SPX|reverse_dcf|cost_of_equity" data-f="pp2"></span> cost of equity implies <span data-k="indices|SPX|reverse_dcf|implied_growth" data-f="pct1"></span> long-run earnings growth, which is plausible, so the multiple is fair if the earnings arrive.</span></li>
+    <li><b>Consensus earnings look <span data-k="aggressive|verdict|label"></span>.</b>
+      <span>CY2026 and CY2027 S&amp;P EPS growth of <span data-k="aggressive|eps_growth_cy1" data-f="pct1"></span> and <span data-k="aggressive|eps_growth_cy2" data-f="pct1"></span> compounds to more than nearly any two-year run of US corporate profits since 1947, and profits are a record share of GDP. Guidance and beat rates are still running above average, so downgrades are not imminent.</span></li>
+    <li><b>The Nasdaq is closest to fair value but has the widest range.</b>
+      <span>Nasdaq-100 bear to bull runs from <span data-k="indices|NDX|scenarios|bear|gap" data-f="pct1s"></span> to <span data-k="indices|NDX|scenarios|bull|gap" data-f="pct1s"></span>, because its earnings lean on the semiconductor cycle.</span></li>
+  </ul>
+</section>
+
+<section>
+  <div class="guess"><b>Guesses and choices to check.</b>
+  <ul class="plain" style="margin-top:6px" id="guessList">
+    <li>Consensus figures are copied by hand from FactSet Earnings Insight and free trackers into <code>data/estimates/consensus.csv</code>. The current forward P/E rolls the last estimate forward by the price move since, assuming EPS has not changed.</li>
+    <li>The scenario ERPs, EPS haircuts and relative multiples in <code>configs/fair_value.yaml</code> are judgement calls.</li>
+    <li>US corporate profits after tax (FRED CP) stand in for index EPS history. They cover all US firms, not just large caps.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Fair value by scenario</h2>
+  <p class="muted">Gap to the latest close. Bar runs from bear to bull, the dot is the base case.</p>
+  <div class="panel"><div class="chart sm"><canvas id="cRange" aria-label="Fair value range by index"></canvas></div></div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Index</th><th>Close</th><th>Fwd P/E</th><th>Implied ERP</th><th>Bear</th><th>Base</th><th>Bull</th><th>Weighted</th><th>Base vs close</th></tr></thead>
+    <tbody id="fvBody"></tbody>
+  </table></div>
+  <div class="tbl panel"><table>
+    <thead><tr><th>S&amp;P 500 · ERP</th><th>Fair P/E</th><th>Fair value</th><th>vs close</th></tr></thead>
+    <tbody id="erpBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Are earnings projections aggressive?</h2>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Test</th><th>Now</th><th>Historical norm</th><th>Detail</th><th>Verdict</th></tr></thead>
+    <tbody id="aggBody"></tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="panel"><h3>Corporate profits as % of GDP</h3><p class="muted small">FRED CP / GDP, quarterly since 1947.</p><div class="chart sm"><canvas id="cShare"></canvas></div></div>
+    <div class="panel"><h3>Two-year profit growth, how often</h3><p class="muted small">Count of quarters by two-year growth in US corporate profits. The red bar holds consensus CY2026–27 S&amp;P EPS growth.</p><div class="chart sm"><canvas id="cG2"></canvas></div></div>
+  </div>
+  <div class="panel"><h3>10-year real yield, %</h3><div class="chart sm"><canvas id="cRY"></canvas></div></div>
+</section>
+
+<section>
+  <h2>Data sources</h2>
+  <div class="grid2">
+    <div class="src"><span class="cost in">In use · free</span><b>Yahoo Finance</b><span>Index closes; the estimates file holds fallback closes when Yahoo is blocked.</span></div>
+    <div class="src"><span class="cost in">In use · free</span><b>FRED</b><span>10-year real and nominal yields, corporate profits and GDP.</span></div>
+    <div class="src"><span class="cost in">In use · free, by hand</span><b>FactSet Earnings Insight</b><span>Weekly S&amp;P 500 forward P/E, growth, margins and guidance.</span></div>
+    <div class="src"><span class="cost">Next · free</span><b>Shiller and S&amp;P Dow Jones Indices</b><span>Index EPS history back to 1871 and 1988, to replace the corporate profits proxy.</span></div>
+    <div class="src"><span class="cost">High · institutional</span><b>LSEG I/B/E/S, FactSet or Bloomberg</b><span>Consensus EPS for the Dow and Nasdaq-100, and its history, to measure how far first estimates drift from actuals.</span></div>
+  </div>
+  <ul class="plain small muted" id="srcList"></ul>
+</section>
+
+<footer class="muted small">Generated by <code>python -m factory run configs/fair_value.yaml</code> at <span data-k="meta|run_at"></span>. Fair P/E = 100 / (real yield + ERP); reverse DCF P/E = payout / (r − g). Not investment advice.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const get=(o,path)=>path.split('|').reduce((a,k)=>a==null?a:a[k],o);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const F={
+  pct0:v=>(v*100).toFixed(0)+'%', pct1:v=>(v*100).toFixed(1).replace('-','−')+'%', pct1s:v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',
+  pp2:v=>v.toFixed(2).replace('-','−')+'%', x1:v=>v.toFixed(1).replace('-','−'), lvl:v=>Math.round(v).toLocaleString('en-US'),
+  date:v=>{const [y,m,d]=v.split('-');return `${+d} ${MON[m-1]} ${y}`}
+};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const lv=v=>v==null?'–':F.lvl(v), pc=v=>v==null?'–':F.pct1s(v);
+const fmtNow=(t)=>t.test.includes('GDP')||t.test.includes('margin')||t.test.includes('growth')||t.test.includes('Revenue')||t.test.includes('Guidance')?F.pct1(t.now):t.now;
+let R,D; const charts={};
+function fill(){
+  document.querySelectorAll('[data-k]').forEach(el=>{const v=get(R,el.dataset.k);if(v==null)return;el.textContent=el.dataset.f?F[el.dataset.f](v):v});
+  const I=R.indices;
+  $('fvBody').innerHTML=Object.entries(I).map(([k,v])=>{const s=v.scenarios;return `<tr><td class="t">${v.name}${v.valued_as!==k?` <span class="muted small">(${v.valued_as} multiple)</span>`:''}</td><td>${lv(v.price)}</td><td>${v.fwd_pe_now.toFixed(1)}</td><td>${F.pp2(v.implied_erp)}</td><td>${lv(s.bear.value)}</td><td><b>${lv(s.base.value)}</b></td><td>${lv(s.bull.value)}</td><td>${lv(s.weighted_value)}</td><td>${pc(s.base.gap)}</td></tr>`}).join('');
+  $('erpBody').innerHTML=I.SPX.erp_grid.map(g=>`<tr><td class="t">${g.erp.toFixed(1)}%</td><td>${g.fair_pe.toFixed(1)}</td><td>${lv(g.value)}</td><td>${pc(g.gap)}</td></tr>`).join('');
+  const det=d=>Object.entries(d).filter(([k,v])=>typeof v==='number').map(([k,v])=>`${k.replace(/_/g,' ')} ${k.includes('pctile')||k.includes('rate')||k.includes('vs')||k==='cy1'||k==='record'?F.pct0(v):v.toFixed(2)}`).join(' · ');
+  $('aggBody').innerHTML=R.aggressive.tests.map(t=>`<tr><td class="t">${t.test}</td><td>${fmtNow(t)}</td><td>${F.pct1(t.norm)}</td><td class="t small">${det(t.detail)}</td><td><span class="tag ${t.status}">${t.status}</span></td></tr>`).join('');
+  $('guessList').innerHTML+=R.guesses.map(g=>`<li>${g}</li>`).join('');
+  $('srcList').innerHTML=R.sources.map(s=>`<li><a href="${s}">${s.replace(/^https?:\/\//,'').slice(0,90)}</a></li>`).join('');
+}
+function opts(extra={}){
+  const g=css('--line'),m=css('--muted');
+  return {responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
+    elements:{point:{radius:0,hoverRadius:4},line:{borderWidth:2,tension:0}},
+    scales:{x:{ticks:{color:m,maxTicksLimit:8,maxRotation:0},grid:{display:false},border:{color:g},...(extra.x||{})},
+            y:{ticks:{color:m},grid:{color:g},border:{display:false},...(extra.y||{})}},...(extra.root||{})};
+}
+const mk=(id,cfg)=>{charts[id]&&charts[id].destroy();charts[id]=new Chart($(id),cfg)};
+function drawAll(){
+  const I=Object.values(R.indices),names=I.map(v=>v.name);
+  mk('cRange',{type:'bar',data:{labels:names,datasets:[
+    {type:'scatter',label:'Base',data:I.map((v,i)=>({x:v.scenarios.base.gap*100,y:names[i]})),backgroundColor:css('--accent'),pointRadius:6},
+    {label:'Bear to bull',data:I.map(v=>[v.scenarios.bear.gap*100,v.scenarios.bull.gap*100]),backgroundColor:css('--line'),barThickness:10}]},
+    options:opts({root:{indexAxis:'y'},x:{ticks:{color:css('--muted'),callback:v=>v+'%'},grid:{color:css('--line')}},y:{type:'category',grid:{display:false}}})});
+  const S=D.profit_share;
+  mk('cShare',{type:'line',data:{labels:S.dates.map(d=>d.slice(0,4)),datasets:[{data:S.values,borderColor:css('--s1'),borderWidth:1.5}]},options:opts({y:{ticks:{color:css('--muted'),callback:v=>v+'%'}}})});
+  const G=D.g2_hist,two=R.aggressive.tests.find(t=>t.test==='Two-year EPS growth');
+  const lab=G.counts.map((_,i)=>`${Math.round(G.edges[i]*100)}%`);
+  const hit=two?G.counts.map((_,i)=>two.now>=G.edges[i]&&two.now<G.edges[i+1]):[];
+  mk('cG2',{type:'bar',data:{labels:lab,datasets:[{data:G.counts,backgroundColor:G.counts.map((_,i)=>hit[i]?css('--bad'):css('--s1'))}]},options:opts({})});
+  const Y=D.real_yield;
+  mk('cRY',{type:'line',data:{labels:Y.dates.map(d=>d.slice(0,4)),datasets:[{data:Y.values,borderColor:css('--s1'),borderWidth:1.5}]},options:opts({})});
+}
+Promise.all([fetch('results.json').then(r=>r.json()),fetch('chart.json').then(r=>r.json())]).then(([r,d])=>{R=r;D=d;fill();drawAll()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&drawAll());
+new MutationObserver(()=>D&&drawAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>

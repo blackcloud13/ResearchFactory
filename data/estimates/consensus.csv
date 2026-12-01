@@ -1,0 +1,26 @@
+as_of,index,metric,value,source,note
+2026-11-13,SPX,price,7592.40,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,close used by FactSet for its P/E
+2026-11-13,SPX,fwd_pe,18.3,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,forward 12-month P/E
+2026-11-13,SPX,fwd_pe_avg_5y,19.8,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-13,SPX,fwd_pe_avg_10y,19.1,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-13,SPX,eps_growth_cy1,0.333,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,CY2026
+2026-11-13,SPX,eps_growth_cy2,0.162,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,CY2027
+2026-11-13,SPX,rev_growth_cy1,0.134,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,CY2026
+2026-11-13,SPX,rev_growth_cy2,0.100,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,CY2027
+2026-11-13,SPX,rev_growth_avg_10y,0.070,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,quarterly revenue growth 10-year average
+2026-11-13,SPX,net_margin,0.150,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,Q3 2026
+2026-11-13,SPX,net_margin_record,0.170,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,Q2 2026; record since 2009
+2026-11-13,SPX,net_margin_avg_5y,0.126,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-13,SPX,guidance_positive_share,0.58,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,Q4 2026 EPS guidance
+2026-11-13,SPX,guidance_positive_share_avg_5y,0.40,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-13,SPX,beat_rate,0.84,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,Q3 2026
+2026-11-13,SPX,beat_rate_avg_5y,0.78,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-13,SPX,it_net_margin,0.326,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,Information Technology Q3 2026
+2026-11-13,SPX,it_net_margin_avg_5y,0.259,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_111326.pdf,
+2026-11-27,SPX,price,7297.49,https://247wallst.com/investing/2026/11/28/the-dow-jones-just-had-its-best-week-since-october-2022/,fallback close when Yahoo is unavailable
+2026-11-27,IXIC,price,24129.50,https://247wallst.com/investing/2026/11/28/the-dow-jones-just-had-its-best-week-since-october-2022/,fallback close when Yahoo is unavailable
+2026-11-27,DJI,price,50774.94,https://247wallst.com/investing/2026/11/28/the-dow-jones-just-had-its-best-week-since-october-2022/,fallback close when Yahoo is unavailable
+2026-11-27,NDX,fwd_pe,18.1,https://dollarliquidity.com/en/valuation/nasdaq-100-forward-pe,daily tracker; blended next-two-fiscal-years P/E
+2026-11-27,NDX,fwd_pe_median_5y,24.36,https://dollarliquidity.com/en/valuation/nasdaq-100-forward-pe,
+2026-11-27,NDX,fwd_pe_median_since_2001,20.3,https://historyofmarket.com/nasdaq/ndx-forward-pe/,
+2026-11-27,DJI,fwd_pe,16.5,assumption,GUESS: no source found for Dow forward EPS; replace with a real estimate
