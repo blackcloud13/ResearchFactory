@@ -1,12 +1,16 @@
 # Research factory
 
-A growing set of trading research studies built on shared data loaders and statistics.
-Each study is a Python package that a YAML config drives, and each run writes a results file, chart data and an HTML report.
+The one home for all trading research: four desks (economics, macro quant, industry revolution, moonshots) sharing one data layer, one stats library, one backtester and one hypothesis registry. See [desks/README.md](desks/README.md) for what each desk does and the rules that keep work finishing.
+
+Each study is a Python package that a YAML config drives, and each run writes a results file, chart data and an HTML report. Every idea is a line in [registry.yaml](registry.yaml) and ends promoted, killed or parked; working notes go in [journals/](journals/).
+
+This repo absorbs triton2 (regime detector, backtesting, hypothesis registry) and HedgeOne (portfolio sizing, risk controls, tearsheet). What triton2's 28 runs showed: [journals/triton2_lessons.md](journals/triton2_lessons.md).
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
+python -m factory hypotheses                              # open hypotheses by desk (--all, --desk moonshots)
 python -m factory list                                    # configs available
 python -m factory run configs/relative_value.yaml         # run a study
 python -m factory run configs/relative_value.yaml --refresh   # re-download data
@@ -28,13 +32,23 @@ factory/
   stats/
     timeseries.py  z-scores, detrending, ADF, half-life, Engle-Granger, Johansen, bucketed forward returns, OLS (HAC)
     valuation.py   fair P/E from real yield + ERP, implied ERP, Gordon growth, percentiles, traffic lights
+    regimes.py     causal (no look-ahead) Gaussian HMM regimes, walk-forward refits (from triton2)
+    performance.py Sharpe, CAGR, drawdown, summary stats; deflated Sharpe; 365-day annualisation for crypto
+  backtest/
+    engine.py      target weights -> returns: next-bar execution, daily rebalance, costs, borrow, stops at zero
+    portfolio.py   long/short baskets and volatility targeting (from HedgeOne)
+    risk.py        single-name and cluster caps, net-zero, kill switch (from HedgeOne)
   studies/
     relative_value/   Dow vs S&P vs Nasdaq: ratios, cointegration, rates model, factor decomposition
       core.py  rates.py  factors.py  study.py  report.html
     fair_value/       Fair Value Monster: fair value from real yields, ERP and consensus EPS; earnings aggressiveness tests
       valuation.py  aggressive.py  study.py  report.html
   cli.py
-configs/         one YAML per study run
+configs/         one YAML per study run (each names its desk)
+registry.yaml    every hypothesis on every desk, with its test and verdict
+desks/           one charter per desk: question, output, method
+journals/        one file per hypothesis, one dated line per session
+scripts/         one-off scripts (triton2_rerun.py)
 tests/
 ```
 
@@ -54,6 +68,8 @@ There is no free API for index-level consensus EPS. `data/estimates/consensus.cs
 - **A data source:** add `factory/data/<source>.py` with plain functions that return DataFrames indexed by date and wrap downloads in `cache.cached(...)`. Note the hosts it needs in the module docstring.
 - **A study:** add `factory/studies/<name>/` with `run(cfg, refresh) -> (results: dict, charts: dict)` and an optional `report.html`, then a config in `configs/` with `study: <name>`.
 - **Shared statistics** go in `factory/stats/`, with a test in `tests/`.
+- **A hypothesis:** add it to `registry.yaml` with its desk, test and stopping rule before starting. Only one may be `running` per desk.
+- **A backtest:** build a target-weight frame and call `factory.backtest.engine.run(target, close, open_, Costs(...), ppy)`. Use `performance.periods_per_year(symbol)` for `ppy`, and report `performance.deflated_sharpe` when more than one variant was tried.
 
 ## Network hosts needed
 

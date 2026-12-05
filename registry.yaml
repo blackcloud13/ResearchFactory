@@ -1,0 +1,151 @@
+# Hypothesis registry for every desk. One open (status: running) hypothesis per desk at a time.
+# Every hypothesis states its test and stopping rule BEFORE it starts, and ends with a verdict.
+# List them: python -m factory hypotheses        (add --desk moonshots, or --all to include closed ones)
+#
+# status:  proposed -> running -> promoted | killed | parked
+#   promoted  passed its test; goes to a weekly signal sheet or paper portfolio
+#   killed    failed its test; the verdict says what was learned
+#   parked    not worth finishing now; the verdict says why and what would reopen it
+# type:    assertion (a tradable claim) | investigation (exploratory, may spawn assertions)
+# desk:    economics | macro_quant | industry | moonshots
+# journal: journals/<id>.md, one dated line per working session
+
+schema_version: 2
+desks:
+  economics: "Where are we in the cycle, and which past periods look most like now?"
+  macro_quant: "What can be traded at a one-week-plus horizon, given the regime?"
+  industry: "Which technology shifts are on the steep part of their S-curve, and where are the bottlenecks?"
+  moonshots: "Which small names have the traits that historically preceded 10x to 100x moves?"
+
+hypotheses:
+
+  # ---------------------------------------------------------------- closed: from triton2 (Jun to Oct 2026)
+  - id: H001
+    desk: macro_quant
+    title: "BTC next-day return can be predicted from the last 7 days of returns and volume"
+    type: assertion
+    status: parked
+    origin: triton2
+    test: "Walk-forward XGBoost vs naive zero; out-of-sample IC > 0.02 across 3 folds"
+    verdict: "Never run. Parked: single-asset next-day prediction is the hardest version of the problem. Reopen only as a feature inside Q001."
+
+  - id: H002
+    desk: macro_quant
+    title: "Find stably correlated crypto pairs"
+    type: investigation
+    status: parked
+    origin: triton2
+    verdict: "Ranked 15 pairs (BTC/ETH most stable, correlation 0.82). Mean-reversion half-lives of 79 to 900 days are too slow to trade. Parked; ResearchFactory's relative_value study covers the cointegration tools."
+
+  - id: H004
+    desk: macro_quant
+    title: "Causal 3-state HMM regime: long Bull, flat Sideways, short Bear"
+    type: assertion
+    status: killed
+    origin: triton2
+    test: "Beat buy-and-hold Sharpe on the same asset, 2020 to 2025, after costs"
+    verdict: "Killed. Lost to buy-and-hold on all 7 assets after the accounting fix and 5 bp costs (journals/triton2_lessons.md). Best: ETH Sharpe 0.52 vs 1.05 buy-and-hold."
+
+  - id: H005
+    desk: macro_quant
+    title: "Richer-feature 3-state HMM regime (7 features)"
+    type: assertion
+    status: killed
+    origin: triton2
+    test: "Beat H004 and buy-and-hold Sharpe on the same assets"
+    verdict: "Killed. Beat buy-and-hold on 1 of 7 assets (GBP/USD, Sharpe 0.17 vs 0.07, within noise). More features did not help."
+
+  - id: H006
+    desk: macro_quant
+    title: "Buy-and-hold benchmark"
+    type: assertion
+    status: promoted
+    origin: triton2
+    verdict: "Kept as the benchmark every timing idea must beat. Note: the 'best strategy, Sharpe 1.03' in triton2 was this benchmark on BNB (1.23 with 365-day annualisation)."
+
+  - id: H007
+    desk: macro_quant
+    title: "Daily VIX change predicts next-day SPY, Dow, gold, oil"
+    type: assertion
+    status: killed
+    origin: triton2
+    test: "Sharpe > 0.5 after 5 bp costs, trading at the next close"
+    verdict: "Killed. VIX->SPY Sharpe 0.32 only with same-close trading and zero costs; 5 bp costs give -0.33, a one-day delay gives -0.16. Turnover 265x a year eats any edge."
+
+  - id: R001
+    desk: industry
+    title: "What is the extra AI compute actually used for: training or inference, which industries?"
+    type: investigation
+    status: proposed
+    origin: triton2
+    next_action: "First Industry Revolution memo (end of December)"
+
+  # ---------------------------------------------------------------- economics desk
+  - id: E001
+    desk: economics
+    title: "Today's nearest macro analogues share a forward 12-month equity pattern"
+    type: investigation
+    status: proposed
+    test: "Monthly FRED state vector from the 1960s; rank months by distance to today; forward 12-month S&P return and drawdown of the 10 nearest vs all months"
+    stop: "Two weeks. Verdict: does the analogue spread differ from the unconditional spread enough to matter?"
+
+  - id: E002
+    desk: economics
+    title: "Curve re-steepening after inversion precedes recessions within 18 months"
+    type: assertion
+    status: proposed
+    test: "T10Y2Y episodes since 1976 vs NBER recession dates; hit rate and lead time"
+
+  # ---------------------------------------------------------------- macro quant desk
+  - id: Q001
+    desk: macro_quant
+    title: "The economics desk's regime improves a diversified trend portfolio"
+    type: assertion
+    status: proposed
+    test: "About 20 liquid assets, vol-targeted time-series trend; with vs without regime conditioning; walk-forward; deflated Sharpe over all variants tried"
+    stop: "One pre-registered comparison. Promote only if deflated Sharpe probability > 0.95"
+
+  - id: Q002
+    desk: macro_quant
+    title: "Carry adds to trend across FX, rates and commodities"
+    type: assertion
+    status: proposed
+
+  # ---------------------------------------------------------------- moonshots desk
+  - id: M000
+    desk: moonshots
+    title: "Base rate: share of small caps that went 10x within 10 years, by start year"
+    type: investigation
+    status: proposed
+    note: "Needs delisted names (SEC EDGAR fundamentals; a delisted-price source) or the result is survivor-biased"
+
+  - id: M001
+    desk: moonshots
+    title: "Small quality compounders: cap < $1bn, ROIC > 15% for 3 years, revenue growth > 15%, insider ownership"
+    type: assertion
+    status: proposed
+    test: "Point-in-time screen; 10x-in-10-years hit rate must be at least double M000's base rate"
+
+  - id: M002
+    desk: moonshots
+    title: "Small caps selling into a bottleneck the industry desk has flagged"
+    type: assertion
+    status: proposed
+
+  - id: M003
+    desk: moonshots
+    title: "Revenue growth accelerating 3 quarters running with rising gross margin"
+    type: assertion
+    status: proposed
+
+  - id: M004
+    desk: moonshots
+    title: "Special situations: spin-offs, post-bankruptcy equity, insider cluster buying"
+    type: assertion
+    status: proposed
+
+  - id: M005
+    desk: moonshots
+    title: "Attention acceleration (Reddit, GitHub, search; for crypto developer activity and fees)"
+    type: assertion
+    status: proposed
