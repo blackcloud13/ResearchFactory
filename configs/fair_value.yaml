@@ -2,6 +2,7 @@
 # Run: python -m factory run configs/fair_value.yaml
 # Consensus figures live in data/estimates/consensus.csv (update by hand from FactSet Earnings Insight).
 study: fair_value
+desk: economics
 indices:                       # key: {yahoo ticker, which estimates key values it}
   SPX:  {ticker: "^GSPC", name: "S&P 500", valued_as: SPX}
   IXIC: {ticker: "^IXIC", name: "Nasdaq Composite", valued_as: NDX}   # GUESS: Composite moves with the Nasdaq-100

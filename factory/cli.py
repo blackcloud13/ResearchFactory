@@ -37,6 +37,24 @@ def run(cfg_path: str, refresh: bool, out: str | None) -> Path:
     return dest
 
 
+def hypotheses(desk: str | None = None, show_all: bool = False, path: Path | None = None) -> str:
+    """Registry as a text table, grouped by desk; running first. Warns when a desk has more than one running."""
+    import yaml
+    reg = yaml.safe_load((path or ROOT / "registry.yaml").read_text())
+    order = {"running": 0, "proposed": 1, "promoted": 2, "parked": 3, "killed": 4}
+    lines = []
+    for d, question in reg["desks"].items():
+        if desk and d != desk:
+            continue
+        hs = [x for x in reg["hypotheses"] if x["desk"] == d and (show_all or x["status"] in ("running", "proposed"))]
+        lines.append(f"\n{d}: {question}")
+        if sum(x["status"] == "running" for x in hs) > 1:
+            lines.append("  ! more than one running hypothesis on this desk")
+        for x in sorted(hs, key=lambda x: (order.get(x["status"], 9), x["id"])):
+            lines.append(f"  {x['id']:<5} {x['status']:<9} {x['title']}")
+    return "\n".join(lines).lstrip("\n")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="factory")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -45,10 +63,15 @@ def main(argv=None):
     r.add_argument("--refresh", action="store_true", help="ignore the data cache and re-download")
     r.add_argument("--out", help="output directory (default outputs/<study>/<date>)")
     sub.add_parser("list", help="list configs")
+    h = sub.add_parser("hypotheses", help="list hypotheses from registry.yaml (open ones by default)")
+    h.add_argument("--desk", help="economics, macro_quant, industry or moonshots")
+    h.add_argument("--all", action="store_true", help="include promoted, killed and parked")
     a = p.parse_args(argv)
     if a.cmd == "list":
         for c in sorted((ROOT / "configs").glob("*.yaml")):
             print(c.relative_to(ROOT))
+    elif a.cmd == "hypotheses":
+        print(hypotheses(a.desk, a.all))
     else:
         print(run(a.config, a.refresh, a.out))
 

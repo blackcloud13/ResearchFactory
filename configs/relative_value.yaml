@@ -1,5 +1,6 @@
 # Relative value across US indices. Run: python -m factory run configs/relative_value.yaml
 study: relative_value
+desk: macro_quant
 start: "1994-01-03"
 indices: {DJI: "^DJI", SPX: "^GSPC", IXIC: "^IXIC", NDX: "^NDX"}
 total_return_proxies: {DJI: DIA, SPX: SPY, NDX: QQQ}   # ETF adjusted closes; QQQ starts 1999-03-10
