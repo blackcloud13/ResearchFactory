@@ -1,0 +1,40 @@
+# Fair Value Monster: fair value of the Dow, S&P 500 and Nasdaq from rates and consensus earnings.
+# Run: python -m factory run configs/fair_value.yaml
+# Consensus figures live in data/estimates/consensus.csv (update by hand from FactSet Earnings Insight).
+study: fair_value
+indices:                       # key: {yahoo ticker, which estimates key values it}
+  SPX:  {ticker: "^GSPC", name: "S&P 500", valued_as: SPX}
+  IXIC: {ticker: "^IXIC", name: "Nasdaq Composite", valued_as: NDX}   # GUESS: Composite moves with the Nasdaq-100
+  NDX:  {ticker: "^NDX",  name: "Nasdaq-100", valued_as: NDX}
+  DJI:  {ticker: "^DJI",  name: "Dow 30", valued_as: DJI}
+rates:
+  real: DFII10                 # 10-year TIPS yield, FRED
+  nominal: DGS10               # 10-year Treasury yield, FRED
+  history_start: "2003-01-01"
+# Scenarios. Fair P/E for the S&P 500 = 100 / (real yield + ERP). Other indices get a multiple of that
+# (pe_rel), and every index's consensus forward EPS is adjusted by eps_adj before valuing it.
+scenarios:
+  erp:     {bear: 3.70, base: 3.15, bull: 2.70}        # percent over the 10y real yield
+  weights: {bear: 0.25, base: 0.50, bull: 0.25}
+  eps_adj:                                           # change to consensus forward EPS
+    SPX: {bear: -0.13, base: -0.05, bull: 0.035}
+    NDX: {bear: -0.25, base: -0.10, bull: 0.05}      # semiconductor-cycle risk
+    DJI: {bear: -0.10, base: -0.04, bull: 0.03}
+  pe_rel:                                            # multiple of the S&P fair P/E
+    SPX: {bear: 1.00, base: 1.00, bull: 1.00}
+    NDX: {bear: 1.05, base: 1.15, bull: 1.25}        # long-run premium is ~1.25x
+    DJI: {bear: 0.93, base: 0.93, bull: 0.93}
+erp_grid: [2.5, 3.0, 3.5, 4.0, 4.5]
+reverse_dcf: {payout: 0.75, erp: 3.5}                # cash payout (dividends + buybacks) and ERP for cost of equity
+# Earnings-aggressiveness tests. Corporate profits (FRED CP, after tax, quarterly since 1947) stand in
+# for long-run index earnings history; GUESS: economy-wide profits track S&P EPS over long windows.
+profits:
+  series: CP
+  gdp: GDP
+  thresholds:                  # amber / red cut-offs
+    two_year_growth_pctile: [0.75, 0.90]
+    one_year_growth_pctile: [0.75, 0.90]
+    margin_vs_5y: [0.10, 0.20]           # net margin above its 5y average, relative
+    revenue_vs_10y: [1.25, 1.60]         # forward revenue growth / 10y average
+    it_margin_vs_5y: [0.10, 0.20]
+    profit_share_pctile: [0.80, 0.95]
