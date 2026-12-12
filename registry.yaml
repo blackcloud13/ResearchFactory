@@ -111,6 +111,15 @@ hypotheses:
     type: assertion
     status: proposed
 
+  - id: Q003
+    desk: macro_quant
+    title: "Crowded buy-side positioning in equity index futures (CFTC TFF) precedes weaker 12-month index returns"
+    type: assertion
+    status: proposed
+    origin: fair_value v2 (Dec 2026)
+    test: "Weekly asset-manager + leveraged-fund net % of OI, 3-year z; slope of forward 12-month return on z, HAC t; out of sample by splitting 2009-2017 vs 2018-2025; then a weekly long/flat overlay through the backtest engine vs buy-and-hold"
+    stop: "Promote only if the slope has the same sign in both halves and the overlay's deflated Sharpe beats H006. First look (fair_value v2): S&P slope -2.4% per z (t -2.2), Nasdaq-100 and Dow ~0"
+
   # ---------------------------------------------------------------- moonshots desk
   - id: M000
     desk: moonshots

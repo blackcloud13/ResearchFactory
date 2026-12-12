@@ -1,12 +1,12 @@
-# Fair Value Monster: fair value of the Dow, S&P 500 and Nasdaq from rates and consensus earnings.
+# Fair Value Monster v2: 12-month fair value of the Dow, S&P 500 and Nasdaq-100 from rates and consensus
+# earnings, with CFTC futures positioning as a crowding overlay.
 # Run: python -m factory run configs/fair_value.yaml
 # Consensus figures live in data/estimates/consensus.csv (update by hand from FactSet Earnings Insight).
 study: fair_value
 desk: economics
 indices:                       # key: {yahoo ticker, which estimates key values it}
   SPX:  {ticker: "^GSPC", name: "S&P 500", valued_as: SPX}
-  IXIC: {ticker: "^IXIC", name: "Nasdaq Composite", valued_as: NDX}   # GUESS: Composite moves with the Nasdaq-100
-  NDX:  {ticker: "^NDX",  name: "Nasdaq-100", valued_as: NDX}
+  NDX:  {ticker: "^NDX",  name: "Nasdaq-100", valued_as: NDX}     # v2: the Nasdaq benchmark (Ade, 12 Dec 2026)
   DJI:  {ticker: "^DJI",  name: "Dow 30", valued_as: DJI}
 rates:
   real: DFII10                 # 10-year TIPS yield, FRED
@@ -25,8 +25,29 @@ scenarios:
     SPX: {bear: 1.00, base: 1.00, bull: 1.00}
     NDX: {bear: 1.05, base: 1.15, bull: 1.25}        # long-run premium is ~1.25x
     DJI: {bear: 0.93, base: 0.93, bull: 0.93}
+# 12-month horizon (Ade, 12 Dec 2026). Value in 12 months = fair P/E x (adjusted consensus EPS grown for a
+# year). growth_12m is growth in forward 12-month EPS over the year; dividend yields add to price return.
+horizon:
+  months: 12
+  growth_12m:                                        # GUESS: judgement calls, see report
+    SPX: {bear: 0.00, base: 0.07, bull: 0.12}        # base ~ long-run nominal EPS growth; consensus CY27 is +16%
+    NDX: {bear: -0.05, base: 0.10, bull: 0.18}
+    DJI: {bear: 0.00, base: 0.05, bull: 0.09}
+  dividend_yield: {SPX: 0.012, NDX: 0.007, DJI: 0.017}   # GUESS: approximate trailing yields
 erp_grid: [2.5, 3.0, 3.5, 4.0, 4.5]
 reverse_dcf: {payout: 0.75, erp: 3.5}                # cash payout (dividends + buybacks) and ERP for cost of equity
+# CFTC Commitments of Traders, Traders in Financial Futures report (factory/data/cftc.py), E-mini contracts.
+# Buy side = asset managers + leveraged funds, net long as a share of open interest. Z-scores use a trailing
+# window, so they measure how stretched positioning is against its recent norm (structural hedging differs by
+# contract). The overlay does not change fair value; it flags crowding next to it.
+positioning:
+  report: futures_only
+  start: "2006-01-01"
+  codes: {SPX: "13874A", NDX: "209742", DJI: "124603"}
+  window_weeks: 156            # 3-year z-score window
+  horizon_weeks: 52            # forward-return test, matches the 12-month horizon
+  crowded_z: 1.5
+  groups: [asset_mgr, lev_money, buy_side, dealer]
 # Earnings-aggressiveness tests. Corporate profits (FRED CP, after tax, quarterly since 1947) stand in
 # for long-run index earnings history; GUESS: economy-wide profits track S&P EPS over long windows.
 profits:

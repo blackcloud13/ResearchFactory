@@ -28,11 +28,13 @@ factory/
     fred.py      FRED series via the public CSV endpoint, no API key
     french.py    Ken French factor library (daily FF5 + momentum)
     estimates.py consensus EPS snapshots kept by hand in data/estimates/consensus.csv (no network)
+    cftc.py      CFTC Commitments of Traders, Traders in Financial Futures (weekly futures positioning by trader type, since 2006)
     cache.py     CSV cache with max age; falls back to stale cache if a download fails
   stats/
     timeseries.py  z-scores, detrending, ADF, half-life, Engle-Granger, Johansen, bucketed forward returns, OLS (HAC)
     valuation.py   fair P/E from real yield + ERP, implied ERP, Gordon growth, percentiles, traffic lights
     regimes.py     causal (no look-ahead) Gaussian HMM regimes, walk-forward refits (from triton2)
+    positioning.py positioning z-scores, percentiles, crowding labels, forward returns by positioning bucket (HAC)
     performance.py Sharpe, CAGR, drawdown, summary stats; deflated Sharpe; 365-day annualisation for crypto
   backtest/
     engine.py      target weights -> returns: next-bar execution, daily rebalance, costs, borrow, stops at zero
@@ -42,7 +44,7 @@ factory/
     relative_value/   Dow vs S&P vs Nasdaq: ratios, cointegration, rates model, factor decomposition
       core.py  rates.py  factors.py  study.py  report.html
     fair_value/       Fair Value Monster: fair value from real yields, ERP and consensus EPS; earnings aggressiveness tests
-      valuation.py  aggressive.py  study.py  report.html
+      valuation.py  aggressive.py  cot.py  study.py  report.html
   cli.py
 configs/         one YAML per study run (each names its desk)
 registry.yaml    every hypothesis on every desk, with its test and verdict
@@ -57,7 +59,7 @@ tests/
 | Study | Config | What it does |
 |---|---|---|
 | relative_value | `configs/relative_value.yaml` | Index ratio trends, dislocations and cointegration since 1994; real-yield and financial-conditions model (FRED); Fama-French factor attribution (Ken French). |
-| fair_value | `configs/fair_value.yaml` | "Fair Value Monster": bear/base/bull fair value for the S&P 500, Nasdaq and Dow from the 10-year real yield, an equity risk premium and consensus forward EPS; a reverse DCF; and seven tests of whether consensus earnings are aggressive against corporate profit history (FRED). |
+| fair_value | `configs/fair_value.yaml` | "Fair Value Monster" (v2): bear/base/bull fair value today and in 12 months for the S&P 500, Nasdaq-100 and Dow from the 10-year real yield, an equity risk premium and consensus forward EPS; a reverse DCF; seven tests of whether consensus earnings are aggressive (FRED); analysts' historical forecast errors; and CFTC futures positioning as a crowding overlay. |
 
 ### Updating consensus estimates
 
@@ -73,11 +75,12 @@ There is no free API for index-level consensus EPS. `data/estimates/consensus.cs
 
 ## Network hosts needed
 
-query1.finance.yahoo.com, query2.finance.yahoo.com, fc.yahoo.com, fred.stlouisfed.org, mba.tuck.dartmouth.edu.
+query1.finance.yahoo.com, query2.finance.yahoo.com, fc.yahoo.com, fred.stlouisfed.org, mba.tuck.dartmouth.edu, publicreporting.cftc.gov.
 
 ## Known limits
 
 - fair_value: the Dow forward P/E is a placeholder guess, and the Nasdaq-100 P/E comes from free trackers. A paid estimates feed (LSEG I/B/E/S, FactSet) would fix both.
+- CFTC TFF history starts June 2006; with a 3-year z-score window, positioning tests start in 2009.
 - FRED's ICE BofA credit spread series only carry about 3 years of history.
 - Ken French files are updated monthly, roughly two months behind.
 - The narrative findings in each report are written by hand; re-read them after a run with new data.
