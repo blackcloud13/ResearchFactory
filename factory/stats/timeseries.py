@@ -68,9 +68,10 @@ def forward_by_bucket(signal: pd.Series, target: pd.Series, horizon: int,
     return {str(k): {"mean": float(v["mean"]), "n": int(v["count"])} for k, v in g.iterrows()}
 
 
-def ols(y: pd.Series, X: pd.DataFrame) -> dict:
+def ols(y: pd.Series, X: pd.DataFrame, maxlags: int = 5) -> dict:
+    """OLS with HAC (Newey-West) errors; set maxlags to at least the overlap when y is an overlapping forward return."""
     df = pd.concat([y, X], axis=1).dropna()
-    m = sm.OLS(df.iloc[:, 0], sm.add_constant(df.iloc[:, 1:])).fit(cov_type="HAC", cov_kwds={"maxlags": 5})
+    m = sm.OLS(df.iloc[:, 0], sm.add_constant(df.iloc[:, 1:])).fit(cov_type="HAC", cov_kwds={"maxlags": maxlags})
     return {"params": {k: float(v) for k, v in m.params.items()},
             "t": {k: float(v) for k, v in m.tvalues.items()}, "r2": float(m.rsquared), "n": int(m.nobs),
             "_model": m}

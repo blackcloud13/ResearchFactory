@@ -43,3 +43,21 @@ def reverse_dcf(pe_now: float, nominal: float, cfg: dict) -> dict:
     r = nominal + cfg["erp"]
     return {"cost_of_equity": r, "payout": cfg["payout"], "erp": cfg["erp"],
             "implied_growth": v.gordon_implied_growth(pe_now, cfg["payout"], r)}
+
+
+def twelve_month(key: str, scen: dict, price: float | None, hz: dict, weights: dict) -> dict:
+    """Value in `hz['months']` months per scenario: today's effective fair P/E (fair multiple on adjusted
+    consensus EPS) times a year's growth in forward EPS, plus the dividend yield for total return.
+    Assumes the real yield and ERP stay where each scenario puts them."""
+    out, wsum = {}, 0.0
+    dy = hz["dividend_yield"][key]
+    for case in ("bear", "base", "bull"):
+        g = hz["growth_12m"][key][case]
+        price_ret = (1 + scen[case]["gap"]) * (1 + g) - 1
+        out[case] = {"growth": g, "price_return": price_ret, "total_return": price_ret + dy,
+                     "value": price * (1 + price_ret) if price else None}
+        wsum += weights[case] * price_ret
+    out["weighted"] = {"price_return": wsum, "total_return": wsum + dy, "value": price * (1 + wsum) if price else None}
+    out["dividend_yield"] = dy
+    out["months"] = hz["months"]
+    return out

@@ -1,8 +1,8 @@
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from factory.data import yahoo, fred, estimates
-from . import valuation, aggressive
+from factory.data import yahoo, fred, estimates, cftc
+from . import valuation, aggressive, cot
 
 
 def _prices(cfg, refresh):
@@ -10,7 +10,7 @@ def _prices(cfg, refresh):
     in the estimates file when Yahoo is unreachable (e.g. a network that blocks it)."""
     tick = {k: c["ticker"] for k, c in cfg["indices"].items()}
     try:
-        px = yahoo.prices(list(tick.values()), start="2020-01-01", refresh=refresh).rename(columns={v: k for k, v in tick.items()})
+        px = yahoo.prices(list(tick.values()), start=cfg.get("positioning", {}).get("start", "2020-01-01"), refresh=refresh).rename(columns={v: k for k, v in tick.items()})
         return px, "Yahoo Finance"
     except Exception as e:  # noqa: BLE001
         return None, f"estimates file (Yahoo unavailable: {type(e).__name__})"
@@ -59,6 +59,8 @@ def run(cfg: dict, refresh: bool = False):
              "erp_grid": valuation.erp_grid(pe_now, price, ry, cfg["erp_grid"], sc["pe_rel"][vk]["base"]),
              "reverse_dcf": valuation.reverse_dcf(pe_now, ny, cfg["reverse_dcf"]),
              "history": {k: est[k]["value"] for k in est if k.startswith("fwd_pe_") and k != "fwd_pe"}}
+        if "horizon" in cfg:
+            r["horizon"] = valuation.twelve_month(vk, r["scenarios"], price, cfg["horizon"], sc["weights"])
         if est["fwd_pe"]["guess"]:
             results["guesses"].append(f"{ic['name']}: forward P/E {est['fwd_pe']['value']} is an assumption ({est['fwd_pe']['note']})")
         if vk != key:
@@ -72,14 +74,40 @@ def run(cfg: dict, refresh: bool = False):
                              "estimates_as_of": max(e["as_of"] for e in spx.values()),
                              "eps_growth_cy1": spx.get("eps_growth_cy1", {}).get("value"),
                              "eps_growth_cy2": spx.get("eps_growth_cy2", {}).get("value")}
-    results["sources"] = sorted({r.source for r in est_df.itertuples() if r.source.startswith("http")})
+    results["analysts"] = {k: spx[k]["value"] for k in ("eps_cy1_dollars", "eps_cy2_dollars", "eps_overestimate_avg_25y",
+                           "eps_overestimate_avg_ex_crises", "target_12m", "target_overestimate_avg_20y") if k in spx}
+    if "target_12m" in spx:
+        t = spx["target_12m"]["value"]
+        bias = spx.get("target_overestimate_avg_20y", {}).get("value", 0)
+        p0 = results["indices"]["SPX"]["price"]
+        results["analysts"]["target_return"] = t / p0 - 1
+        results["analysts"]["target_return_bias_adj"] = t * (1 - bias) / p0 - 1
+
+    charts = {}
+    if "positioning" in cfg and px is not None:
+        pc = cfg["positioning"]
+        results["positioning"], charts["positioning"] = {}, {}
+        for key, code in pc["codes"].items():
+            try:
+                tff = cftc.tff(code, pc["report"], pc["start"], refresh=refresh)
+            except Exception as e:  # noqa: BLE001
+                results["positioning"][key] = {"error": f"{type(e).__name__}: {e}"}
+                continue
+            res, ch = cot.overlay(tff, px[key], pc)
+            res["code"] = code
+            results["positioning"][key], charts["positioning"][key] = res, ch
+            if key in results["indices"]:
+                results["indices"][key]["crowding"] = res["label"]
+
+    results["sources"] = sorted({r.source for r in est_df.itertuples() if r.source.startswith("http")}
+                                | ({"https://publicreporting.cftc.gov/resource/gpe5-46if"} if "positioning" in results else set()))
 
     rw = ry_s[ry_s.index >= rc["history_start"]].resample("W-FRI").last().dropna()
     sh = hist["share"]
     g2 = hist["g2"]
     bins = np.arange(-0.6, 1.01, 0.1)
     counts, edges = np.histogram(g2.clip(bins[0], bins[-1] - 1e-9), bins=bins)
-    charts = {"real_yield": {"dates": [str(d.date()) for d in rw.index], "values": rw.round(3).tolist()},
+    charts |= {"real_yield": {"dates": [str(d.date()) for d in rw.index], "values": rw.round(3).tolist()},
               "profit_share": {"dates": [str(d.date()) for d in sh.index], "values": (sh * 100).round(3).tolist()},
               "g2_hist": {"edges": edges.round(2).tolist(), "counts": counts.tolist()}}
     return results, charts

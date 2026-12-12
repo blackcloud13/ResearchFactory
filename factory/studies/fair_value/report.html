@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Fair Value Monster</title>
+<title>Fair Value Monster v2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <!--
@@ -61,22 +61,27 @@ ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
 
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:10px">
-  <div class="eyebrow">Research factory · fair_value · v1</div>
-  <h1>Fair Value Monster: Dow, S&amp;P 500 and Nasdaq</h1>
-  <p class="muted">Fair value from the 10-year real yield, an equity risk premium (ERP) and consensus forward earnings, with a check on whether those earnings look aggressive. Index closes from <span data-k="inputs|price_source"></span> to <span data-k="indices|SPX|price_date" data-f="date"></span>; 10-year real yield <span data-k="inputs|real_yield" data-f="pp2"></span> and nominal yield <span data-k="inputs|nominal_yield" data-f="pp2"></span> (FRED, <span data-k="inputs|real_yield_date" data-f="date"></span>); consensus from the hand-kept estimates file, latest <span data-k="aggressive|estimates_as_of" data-f="date"></span>.</p>
+  <div class="eyebrow">Research factory · fair_value · v2</div>
+  <h1>Fair Value Monster: Dow, S&amp;P 500 and Nasdaq-100</h1>
+  <p class="muted">Fair value today and in 12 months from the 10-year real yield, an equity risk premium (ERP) and consensus forward earnings, a check on whether those earnings look aggressive, and futures positioning from the CFTC Commitments of Traders report as a crowding overlay. Index closes from <span data-k="inputs|price_source"></span> to <span data-k="indices|SPX|price_date" data-f="date"></span>; 10-year real yield <span data-k="inputs|real_yield" data-f="pp2"></span> and nominal yield <span data-k="inputs|nominal_yield" data-f="pp2"></span> (FRED, <span data-k="inputs|real_yield_date" data-f="date"></span>); consensus from the hand-kept estimates file, latest <span data-k="aggressive|estimates_as_of" data-f="date"></span>; CFTC positions as of <span data-k="positioning|SPX|report_date" data-f="date"></span>.</p>
+  <p class="small muted">New in v2: a 12-month horizon, the Nasdaq-100 replaces the Nasdaq Composite, refreshed consensus (FactSet, 10 Dec), analysts' historical forecast errors, and CFTC positioning.</p>
 </header>
 
 <section>
   <h2>What the numbers say</h2>
   <ul class="findings">
-    <li><b>All indices sit above fair value in the base case; the gap comes from earnings, not the multiple.</b>
-      <span>Base-case fair value is <span data-k="indices|SPX|scenarios|base|value" data-f="lvl"></span> for the S&amp;P 500 (<span data-k="indices|SPX|scenarios|base|gap" data-f="pct1s"></span>), <span data-k="indices|IXIC|scenarios|base|value" data-f="lvl"></span> for the Nasdaq Composite (<span data-k="indices|IXIC|scenarios|base|gap" data-f="pct1s"></span>) and <span data-k="indices|DJI|scenarios|base|value" data-f="lvl"></span> for the Dow (<span data-k="indices|DJI|scenarios|base|gap" data-f="pct1s"></span>). Taking S&amp;P consensus EPS as given, the gap is only <span data-k="indices|SPX|scenarios|consensus_as_given|gap" data-f="pct1s"></span>.</span></li>
+    <li><span class="new">12-month view</span><b>The base case expects little over 12 months; the Nasdaq-100 has the most upside and the most risk.</b>
+      <span>Base-case price return over 12 months is <span data-k="indices|SPX|horizon|base|price_return" data-f="pct1s"></span> for the S&amp;P 500 (to <span data-k="indices|SPX|horizon|base|value" data-f="lvl"></span>), <span data-k="indices|NDX|horizon|base|price_return" data-f="pct1s"></span> for the Nasdaq-100 (to <span data-k="indices|NDX|horizon|base|value" data-f="lvl"></span>) and <span data-k="indices|DJI|horizon|base|price_return" data-f="pct1s"></span> for the Dow (to <span data-k="indices|DJI|horizon|base|value" data-f="lvl"></span>). Weighting bear, base and bull and adding dividends gives total returns of <span data-k="indices|SPX|horizon|weighted|total_return" data-f="pct1s"></span>, <span data-k="indices|NDX|horizon|weighted|total_return" data-f="pct1s"></span> and <span data-k="indices|DJI|horizon|weighted|total_return" data-f="pct1s"></span>. Today all three sit at or a little above base-case fair value (S&amp;P <span data-k="indices|SPX|scenarios|base|gap" data-f="pct1s"></span>, Nasdaq-100 <span data-k="indices|NDX|scenarios|base|gap" data-f="pct1s"></span>, Dow <span data-k="indices|DJI|scenarios|base|gap" data-f="pct1s"></span>); the 12-month numbers are that gap plus a year of earnings growth.</span></li>
+    <li><span class="new">New</span><b>The Street is far more bullish than this model.</b>
+      <span>FactSet's bottom-up analyst target for the S&amp;P 500 is <span data-k="analysts|target_12m" data-f="lvl"></span>, <span data-k="analysts|target_return" data-f="pct1s"></span> from today. Analysts have overshot by <span data-k="analysts|target_overestimate_avg_20y" data-f="pct1"></span> a year on average since 2006; even after that, the target implies <span data-k="analysts|target_return_bias_adj" data-f="pct1s"></span>, against <span data-k="indices|SPX|horizon|base|price_return" data-f="pct1s"></span> here. The difference is the multiple: this model will not pay more than about <span data-k="indices|SPX|scenarios|base|fair_pe" data-f="x1"></span>x forward earnings with real yields this high.</span></li>
+    <li><span class="new">New · CFTC</span><b>S&amp;P 500 futures positioning is <span data-k="positioning|SPX|label"></span>, and in the S&amp;P that has preceded weaker years.</b>
+      <span>Asset managers plus leveraged funds are net long <span data-k="positioning|SPX|groups|buy_side|net_oi" data-f="pct1"></span> of E-mini open interest, higher than <span data-k="positioning|SPX|groups|buy_side|pctile_all" data-f="pct0"></span> of weeks since 2006 (z-score <span data-k="positioning|SPX|groups|buy_side|z" data-f="x2"></span> against the last three years); leveraged funds alone are <span data-k="positioning|SPX|groups|lev_money|label"></span> (z <span data-k="positioning|SPX|groups|lev_money|z" data-f="x2"></span>). Since 2009, each +1 in that z-score went with <span data-k="positioning|SPX|groups|buy_side|forward|slope" data-f="pct1s"></span> on the next 12 months' S&amp;P return (t <span data-k="positioning|SPX|groups|buy_side|forward|t" data-f="x2"></span>). That is only about <span data-k="positioning|SPX|groups|buy_side|forward|independent_obs"></span> independent years, so treat it as a caution flag, not a forecast.</span></li>
+    <li><span class="new">New · CFTC</span><b>Nasdaq-100 positioning is <span data-k="positioning|NDX|label"></span>, but that has not mattered before.</b>
+      <span>The buy side's Nasdaq-100 z-score is <span data-k="positioning|NDX|groups|buy_side|z" data-f="x2"></span>, mostly from leveraged funds covering shorts (z <span data-k="positioning|NDX|groups|lev_money|z" data-f="x2"></span>). In past Nasdaq-100 data, crowding showed no link to the next 12 months (slope <span data-k="positioning|NDX|groups|buy_side|forward|slope" data-f="pct1s"></span> per z, t <span data-k="positioning|NDX|groups|buy_side|forward|t" data-f="x2"></span>). The over-investment risk shows up in valuation instead: the bear case, which cuts consensus EPS by 25% for a capex or semiconductor bust, is <span data-k="indices|NDX|horizon|bear|price_return" data-f="pct1s"></span>. Dow positioning is <span data-k="positioning|DJI|label"></span>.</span></li>
     <li><b>Rates leave little room for multiple expansion.</b>
-      <span>The 10-year real yield of <span data-k="inputs|real_yield" data-f="pp2"></span> is higher than <span data-k="inputs|real_yield_pctile" data-f="pct0"></span> of weekly readings since 2003. The S&amp;P's forward P/E of <span data-k="indices|SPX|fwd_pe_now" data-f="x1"></span> prices an ERP of just <span data-k="indices|SPX|implied_erp" data-f="pp2"></span>. A perpetual-growth model at a <span data-k="indices|SPX|reverse_dcf|cost_of_equity" data-f="pp2"></span> cost of equity implies <span data-k="indices|SPX|reverse_dcf|implied_growth" data-f="pct1"></span> long-run earnings growth, which is plausible, so the multiple is fair if the earnings arrive.</span></li>
-    <li><b>Consensus earnings look <span data-k="aggressive|verdict|label"></span>.</b>
-      <span>CY2026 and CY2027 S&amp;P EPS growth of <span data-k="aggressive|eps_growth_cy1" data-f="pct1"></span> and <span data-k="aggressive|eps_growth_cy2" data-f="pct1"></span> compounds to more than nearly any two-year run of US corporate profits since 1947, and profits are a record share of GDP. Guidance and beat rates are still running above average, so downgrades are not imminent.</span></li>
-    <li><b>The Nasdaq is closest to fair value but has the widest range.</b>
-      <span>Nasdaq-100 bear to bull runs from <span data-k="indices|NDX|scenarios|bear|gap" data-f="pct1s"></span> to <span data-k="indices|NDX|scenarios|bull|gap" data-f="pct1s"></span>, because its earnings lean on the semiconductor cycle.</span></li>
+      <span>The 10-year real yield of <span data-k="inputs|real_yield" data-f="pp2"></span> is higher than <span data-k="inputs|real_yield_pctile" data-f="pct0"></span> of weekly readings since 2003. The S&amp;P's forward P/E of <span data-k="indices|SPX|fwd_pe_now" data-f="x1"></span> prices an ERP of <span data-k="indices|SPX|implied_erp" data-f="pp2"></span>, close to the base-case 3.15%. The Nasdaq-100 has de-rated to <span data-k="indices|NDX|fwd_pe_now" data-f="x1"></span>x from a five-year median of <span data-k="indices|NDX|history|fwd_pe_median_5y" data-f="x1"></span>x.</span></li>
+    <li><b>Consensus earnings look <span data-k="aggressive|verdict|label"></span>, which is why the base case cuts them by 5%.</b>
+      <span>CY2026 and CY2027 S&amp;P EPS growth of <span data-k="aggressive|eps_growth_cy1" data-f="pct1"></span> and <span data-k="aggressive|eps_growth_cy2" data-f="pct1"></span> compounds to more than nearly any two-year run of US corporate profits since 1947, and profits are a record share of GDP. FactSet finds analysts have overestimated the coming year's S&amp;P EPS by <span data-k="analysts|eps_overestimate_avg_25y" data-f="pct1"></span> on average since 2001 (<span data-k="analysts|eps_overestimate_avg_ex_crises" data-f="pct1"></span> leaving out 2001, 2008, 2009 and 2020), so the 5% haircut is roughly the historical average miss. Guidance and beat rates are still above average, so downgrades are not imminent.</span></li>
   </ul>
 </section>
 
@@ -84,7 +89,10 @@ ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
   <div class="guess"><b>Guesses and choices to check.</b>
   <ul class="plain" style="margin-top:6px" id="guessList">
     <li>Consensus figures are copied by hand from FactSet Earnings Insight and free trackers into <code>data/estimates/consensus.csv</code>. The current forward P/E rolls the last estimate forward by the price move since, assuming EPS has not changed.</li>
-    <li>The scenario ERPs, EPS haircuts and relative multiples in <code>configs/fair_value.yaml</code> are judgement calls.</li>
+    <li>The scenario ERPs, EPS haircuts and relative multiples in <code>configs/fair_value.yaml</code> are judgement calls. The S&amp;P base-case 5% EPS haircut is kept on purpose (Ade, 12 Dec 2026); it is close to analysts' 5.9% average miss.</li>
+    <li>The 12-month values hold the real yield and ERP where each scenario puts them, and grow forward EPS by a guessed rate (S&amp;P 0/7/12%, Nasdaq-100 −5/10/18%, Dow 0/5/9% for bear/base/bull). Dividend yields (1.2%, 0.7%, 1.7%) are approximate.</li>
+    <li>The S&amp;P forward P/E on 10 Dec is derived from FactSet's CY2026 and CY2027 bottom-up EPS, weighted by time; a free tracker gives 16.6 for 11 Dec, the same.</li>
+    <li>Positioning uses E-mini contracts only (micro contracts left out) and the futures-only report. Z-scores are against a trailing three-year window, because asset managers are structurally long and leveraged funds structurally short (the cash-futures basis trade), so levels alone mislead. The forward-return test starts in 2009 once the window fills, a mostly rising market, and its 12-month windows overlap.</li>
     <li>US corporate profits after tax (FRED CP) stand in for index EPS history. They cover all US firms, not just large caps.</li>
   </ul></div>
 </section>
@@ -101,6 +109,36 @@ ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
     <thead><tr><th>S&amp;P 500 · ERP</th><th>Fair P/E</th><th>Fair value</th><th>vs close</th></tr></thead>
     <tbody id="erpBody"></tbody>
   </table></div>
+</section>
+
+<section>
+  <h2>12-month view</h2>
+  <p class="muted">Value in 12 months = today's fair multiple × adjusted consensus EPS × a year of EPS growth. Total return adds the dividend yield.</p>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Index</th><th>Close</th><th>Bear</th><th>Base</th><th>Bull</th><th>Base return</th><th>Weighted total return</th><th>Positioning</th></tr></thead>
+    <tbody id="hzBody"></tbody>
+  </table></div>
+  <div class="panel"><h3>Street vs model, S&amp;P 500</h3>
+    <p class="small">FactSet bottom-up target <b data-k="analysts|target_12m" data-f="lvl"></b> (<span data-k="analysts|target_return" data-f="pct1s"></span>); after the analysts' average <span data-k="analysts|target_overestimate_avg_20y" data-f="pct1"></span> overshoot, <span data-k="analysts|target_return_bias_adj" data-f="pct1s"></span>. Model base case <b data-k="indices|SPX|horizon|base|value" data-f="lvl"></b> (<span data-k="indices|SPX|horizon|base|price_return" data-f="pct1s"></span>). Consensus EPS: CY2026 $<span data-k="analysts|eps_cy1_dollars" data-f="x1"></span>, CY2027 $<span data-k="analysts|eps_cy2_dollars" data-f="x1"></span>.</p></div>
+</section>
+
+<section>
+  <h2>Positioning: CFTC Commitments of Traders</h2>
+  <p class="muted">Net long as a share of E-mini open interest, by trader type, from the weekly Traders in Financial Futures report (positions on Tuesday, public on Friday; lined up with prices from the Friday). Z-score against the last three years. Buy side = asset managers + leveraged funds; dealers are mostly the other side.</p>
+  <div class="tbl panel"><table>
+    <thead><tr><th>Index · group</th><th>Net % OI</th><th>13-week change</th><th>z (3y)</th><th>Percentile since 2006</th><th>Reading</th></tr></thead>
+    <tbody id="posBody"></tbody>
+  </table></div>
+  <div class="panel">
+    <div class="pills" id="posPills" role="group" aria-label="Index"></div>
+    <div class="legend"><span style="--c:var(--s1)">Buy side</span><span style="--c:var(--s2)">Asset managers</span><span style="--c:var(--s3)">Leveraged funds</span></div>
+    <div class="chart"><canvas id="cPos" aria-label="Net positioning as % of open interest"></canvas></div>
+    <h3>Buy-side z-score</h3><div class="chart sm"><canvas id="cPosZ" aria-label="Buy-side positioning z-score"></canvas></div>
+  </div>
+  <div class="tbl panel"><h3>Did crowding precede weak years?</h3>
+    <p class="muted small">Average next-12-month index price return by buy-side z-score bucket (share of windows positive in brackets). Weekly windows overlap, so each index has only about 16 independent years. The bucket holding today's reading is bold.</p>
+    <table><thead><tr><th>Index</th><th>&lt; −1.5</th><th>−1.5 to −0.5</th><th>−0.5 to 0.5</th><th>0.5 to 1.5</th><th>&gt; 1.5</th><th>All</th><th>Slope per z (t)</th></tr></thead>
+    <tbody id="fwdBody"></tbody></table></div>
 </section>
 
 <section>
@@ -122,6 +160,7 @@ ul.plain{margin:0;padding-left:1.2em;max-width:68ch}
     <div class="src"><span class="cost in">In use · free</span><b>Yahoo Finance</b><span>Index closes; the estimates file holds fallback closes when Yahoo is blocked.</span></div>
     <div class="src"><span class="cost in">In use · free</span><b>FRED</b><span>10-year real and nominal yields, corporate profits and GDP.</span></div>
     <div class="src"><span class="cost in">In use · free, by hand</span><b>FactSet Earnings Insight</b><span>Weekly S&amp;P 500 forward P/E, growth, margins and guidance.</span></div>
+    <div class="src"><span class="cost in">In use · free</span><b>CFTC Commitments of Traders</b><span>Weekly futures positions by trader type (Traders in Financial Futures), E-mini S&amp;P 500, Nasdaq-100 and Dow, since 2006.</span></div>
     <div class="src"><span class="cost">Next · free</span><b>Shiller and S&amp;P Dow Jones Indices</b><span>Index EPS history back to 1871 and 1988, to replace the corporate profits proxy.</span></div>
     <div class="src"><span class="cost">High · institutional</span><b>LSEG I/B/E/S, FactSet or Bloomberg</b><span>Consensus EPS for the Dow and Nasdaq-100, and its history, to measure how far first estimates drift from actuals.</span></div>
   </div>
@@ -138,13 +177,13 @@ const get=(o,path)=>path.split('|').reduce((a,k)=>a==null?a:a[k],o);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const F={
   pct0:v=>(v*100).toFixed(0)+'%', pct1:v=>(v*100).toFixed(1).replace('-','−')+'%', pct1s:v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',
-  pp2:v=>v.toFixed(2).replace('-','−')+'%', x1:v=>v.toFixed(1).replace('-','−'), lvl:v=>Math.round(v).toLocaleString('en-US'),
+  pp2:v=>v.toFixed(2).replace('-','−')+'%', x1:v=>v.toFixed(1).replace('-','−'), x2:v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2), lvl:v=>Math.round(v).toLocaleString('en-US'),
   date:v=>{const [y,m,d]=v.split('-');return `${+d} ${MON[m-1]} ${y}`}
 };
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const lv=v=>v==null?'–':F.lvl(v), pc=v=>v==null?'–':F.pct1s(v);
 const fmtNow=(t)=>t.test.includes('GDP')||t.test.includes('margin')||t.test.includes('growth')||t.test.includes('Revenue')||t.test.includes('Guidance')?F.pct1(t.now):t.now;
-let R,D; const charts={};
+let R,D,posKey='SPX'; const charts={};
 function fill(){
   document.querySelectorAll('[data-k]').forEach(el=>{const v=get(R,el.dataset.k);if(v==null)return;el.textContent=el.dataset.f?F[el.dataset.f](v):v});
   const I=R.indices;
@@ -152,6 +191,15 @@ function fill(){
   $('erpBody').innerHTML=I.SPX.erp_grid.map(g=>`<tr><td class="t">${g.erp.toFixed(1)}%</td><td>${g.fair_pe.toFixed(1)}</td><td>${lv(g.value)}</td><td>${pc(g.gap)}</td></tr>`).join('');
   const det=d=>Object.entries(d).filter(([k,v])=>typeof v==='number').map(([k,v])=>`${k.replace(/_/g,' ')} ${k.includes('pctile')||k.includes('rate')||k.includes('vs')||k==='cy1'||k==='record'?F.pct0(v):v.toFixed(2)}`).join(' · ');
   $('aggBody').innerHTML=R.aggressive.tests.map(t=>`<tr><td class="t">${t.test}</td><td>${fmtNow(t)}</td><td>${F.pct1(t.norm)}</td><td class="t small">${det(t.detail)}</td><td><span class="tag ${t.status}">${t.status}</span></td></tr>`).join('');
+  $('hzBody').innerHTML=Object.entries(I).filter(([k,v])=>v.horizon).map(([k,v])=>{const h=v.horizon;return `<tr><td class="t">${v.name}</td><td>${lv(v.price)}</td><td>${lv(h.bear.value)}</td><td><b>${lv(h.base.value)}</b></td><td>${lv(h.bull.value)}</td><td>${pc(h.base.price_return)}</td><td>${pc(h.weighted.total_return)}</td><td class="t">${v.crowding||'–'}</td></tr>`}).join('');
+  const P=R.positioning||{}, GN={buy_side:'Buy side',asset_mgr:'Asset managers',lev_money:'Leveraged funds',dealer:'Dealers'};
+  $('posBody').innerHTML=Object.entries(P).filter(([k,p])=>p.groups).map(([k,p])=>Object.entries(p.groups).map(([g,x],i)=>`<tr><td class="t">${i?'':`<b>${I[k]?I[k].name:k}</b> · `}${GN[g]||g}</td><td>${F.pct1(x.net_oi)}</td><td>${x.change==null?'–':((x.change>=0?'+':'−')+Math.abs(x.change*100).toFixed(1)+' pt')}</td><td>${F.x2(x.z)}</td><td>${F.pct0(x.pctile_all)}</td><td class="t">${x.label}</td></tr>`).join('')).join('');
+  const bk=z=>z<-1.5?'< -1.5':z<-0.5?'-1.5 to -0.5':z<0.5?'-0.5 to 0.5':z<1.5?'0.5 to 1.5':'> 1.5';
+  $('fwdBody').innerHTML=Object.entries(P).filter(([k,p])=>p.groups).map(([k,p])=>{const f=p.groups.buy_side.forward,cur=bk(p.groups.buy_side.z);
+    const cells=['< -1.5','-1.5 to -0.5','-0.5 to 0.5','0.5 to 1.5','> 1.5'].map(b=>{const x=f.buckets[b];if(!x)return '<td>–</td>';const t=`${pc(x.mean)} <span class="muted small">(${F.pct0(x.pos)})</span>`;return `<td>${b===cur?'<b>'+t+'</b>':t}</td>`}).join('');
+    return `<tr><td class="t">${I[k]?I[k].name:k}</td>${cells}<td>${pc(f.uncond_mean)}</td><td>${pc(f.slope)} (${f.t.toFixed(1)})</td></tr>`}).join('');
+  $('posPills').innerHTML=Object.keys(D.positioning||{}).map((k,i)=>`<button aria-pressed="${i===0}" data-ix="${k}">${I[k]?I[k].name:k}</button>`).join('');
+  $('posPills').onclick=e=>{const b=e.target.closest('button');if(!b)return;posKey=b.dataset.ix;[...$('posPills').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawPos()};
   $('guessList').innerHTML+=R.guesses.map(g=>`<li>${g}</li>`).join('');
   $('srcList').innerHTML=R.sources.map(s=>`<li><a href="${s}">${s.replace(/^https?:\/\//,'').slice(0,90)}</a></li>`).join('');
 }
@@ -163,7 +211,16 @@ function opts(extra={}){
             y:{ticks:{color:m},grid:{color:g},border:{display:false},...(extra.y||{})}},...(extra.root||{})};
 }
 const mk=(id,cfg)=>{charts[id]&&charts[id].destroy();charts[id]=new Chart($(id),cfg)};
+function drawPos(){
+  const C=(D.positioning||{})[posKey]; if(!C) return;
+  const lab=C.dates.map(d=>d.slice(0,4));
+  mk('cPos',{type:'line',data:{labels:lab,datasets:[
+    {data:C.buy_side,borderColor:css('--s1'),borderWidth:2},{data:C.asset_mgr,borderColor:css('--s2'),borderWidth:1.2},{data:C.lev_money,borderColor:css('--s3'),borderWidth:1.2}]},
+    options:opts({y:{ticks:{color:css('--muted'),callback:v=>v+'%'}},root:{interaction:{mode:'index',intersect:false}}})});
+  mk('cPosZ',{type:'line',data:{labels:lab,datasets:[{data:C.z,borderColor:css('--s1'),borderWidth:1.5}]},options:opts({})});
+}
 function drawAll(){
+  drawPos();
   const I=Object.values(R.indices),names=I.map(v=>v.name);
   mk('cRange',{type:'bar',data:{labels:names,datasets:[
     {type:'scatter',label:'Base',data:I.map((v,i)=>({x:v.scenarios.base.gap*100,y:names[i]})),backgroundColor:css('--accent'),pointRadius:6},
